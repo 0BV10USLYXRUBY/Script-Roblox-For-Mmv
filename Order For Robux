@@ -1,0 +1,193 @@
+-- Combined Script Hub (MENU + 5 Toggleable Loadstrings)
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local function getParentGui()
+	local ok, coreGui = pcall(function()
+		return game:GetService("CoreGui")
+	end)
+	if ok and coreGui then
+		local test = Instance.new("Frame")
+		test.Name = "_Test"
+		local parented = pcall(function()
+			test.Parent = coreGui
+		end)
+		test:Destroy()
+		if parented then
+			return coreGui
+		end
+	end
+	return LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local guiParent = getParentGui()
+if guiParent:FindFirstChild("CombinedHub_Gui") then
+	guiParent.CombinedHub_Gui:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CombinedHub_Gui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = guiParent
+
+-- Draggable MENU button
+local menuBtn = Instance.new("TextButton")
+menuBtn.Name = "MenuButton"
+menuBtn.Size = UDim2.new(0, 110, 0, 40)
+menuBtn.Position = UDim2.new(0.04, 0, 0.25, 0)
+menuBtn.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+menuBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+menuBtn.Font = Enum.Font.GothamBold
+menuBtn.TextSize = 14
+menuBtn.Text = "MENU"
+menuBtn.Active = true
+menuBtn.Draggable = true
+menuBtn.Parent = screenGui
+
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 10)
+menuCorner.Parent = menuBtn
+
+local menuStroke = Instance.new("UIStroke")
+menuStroke.Color = Color3.fromRGB(255, 105, 180)
+menuStroke.Thickness = 1.5
+menuStroke.Parent = menuBtn
+
+-- Main Hub Panel
+local panel = Instance.new("Frame")
+panel.Name = "HubPanel"
+panel.Size = UDim2.new(0, 310, 0, 290)
+panel.Position = UDim2.new(0.04, 0, 0.32, 0)
+panel.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+panel.Visible = false
+panel.Active = true
+panel.Draggable = true
+panel.Parent = screenGui
+
+local panelCorner = Instance.new("UICorner")
+panelCorner.CornerRadius = UDim.new(0, 12)
+panelCorner.Parent = panel
+
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Color = Color3.fromRGB(60, 60, 75)
+panelStroke.Thickness = 1.2
+panelStroke.Parent = panel
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -16, 0, 34)
+title.Position = UDim2.new(0, 8, 0, 6)
+title.BackgroundTransparency = 1
+title.Text = "SCRIPT MENU"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = panel
+
+local listFrame = Instance.new("ScrollingFrame")
+listFrame.Size = UDim2.new(1, -16, 1, -48)
+listFrame.Position = UDim2.new(0, 8, 0, 42)
+listFrame.BackgroundTransparency = 1
+listFrame.ScrollBarThickness = 4
+listFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+listFrame.Parent = panel
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.Parent = listFrame
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	listFrame.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 8)
+end)
+
+menuBtn.MouseButton1Click:Connect(function()
+	panel.Visible = not panel.Visible
+end)
+
+local scripts = {
+	{
+		Label = "ESP Roles (Murd / Sher / Inno)",
+		Url = "https://raw.githubusercontent.com/0BV10USLYXRUBY/esp-roles/refs/heads/main/murd%20sher%20inno",
+	},
+	{
+		Label = "Broom Sit-Fly",
+		Url = "https://raw.githubusercontent.com/0BV10USLYXRUBY/broom-fly/refs/heads/main/sit%20fly",
+	},
+	{
+		Label = "No-Reload Animations",
+		Url = "https://raw.githubusercontent.com/0BV10USLYXRUBY/no-reload/refs/heads/main/animations",
+	},
+	{
+		Label = "Anti-Fling",
+		Url = "https://raw.githubusercontent.com/0BV10USLYXRUBY/Antifling/refs/heads/main/Cheat",
+	},
+	{
+		Label = "Speed Glitch",
+		Url = "https://raw.githubusercontent.com/0BV10USLYXRUBY/Speed-glitchh/refs/heads/main/Speed",
+	},
+}
+
+-- Tracks whether each script has already been executed in this session
+local executedOnce = {}
+
+for i, item in ipairs(scripts) do
+	local row = Instance.new("Frame")
+	row.Name = "Row_" .. i
+	row.Size = UDim2.new(1, -6, 0, 40)
+	row.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+	row.Parent = listFrame
+
+	local rowCorner = Instance.new("UICorner")
+	rowCorner.CornerRadius = UDim.new(0, 8)
+	rowCorner.Parent = row
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -104, 1, 0)
+	label.Position = UDim2.new(0, 10, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = item.Label
+	label.TextColor3 = Color3.fromRGB(235, 235, 245)
+	label.Font = Enum.Font.GothamSemibold
+	label.TextSize = 12
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Parent = row
+
+	local toggle = Instance.new("TextButton")
+	toggle.Size = UDim2.new(0, 88, 0, 28)
+	toggle.Position = UDim2.new(1, -96, 0.5, -14)
+	toggle.BackgroundColor3 = Color3.fromRGB(95, 28, 36)
+	toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+	toggle.Font = Enum.Font.GothamBold
+	toggle.TextSize = 12
+	toggle.Text = "OFF ❌"
+	toggle.Parent = row
+
+	local toggleCorner = Instance.new("UICorner")
+	toggleCorner.CornerRadius = UDim.new(0, 6)
+	toggleCorner.Parent = toggle
+
+	local state = false
+	toggle.MouseButton1Click:Connect(function()
+		state = not state
+		if state then
+			toggle.Text = "ON ✅"
+			toggle.BackgroundColor3 = Color3.fromRGB(28, 110, 58)
+
+			if not executedOnce[i] then
+				executedOnce[i] = true
+				task.spawn(function()
+					local ok, err = pcall(function()
+						loadstring(game:HttpGet(item.Url))()
+					end)
+					if not ok then
+						warn("[Hub] Failed to load " .. item.Label .. ": " .. tostring(err))
+					end
+				end)
+			end
+		else
+			toggle.Text = "OFF ❌"
+			toggle.BackgroundColor3 = Color3.fromRGB(95, 28, 36)
+		end
+	end)
+end
