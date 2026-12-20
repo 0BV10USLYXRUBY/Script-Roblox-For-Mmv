@@ -1,12 +1,17 @@
--- Combined Script Hub (MENU + 5 Toggleable Loadstrings)
+-- Combined Script Hub (MENU + 7 Toggleable Loadstrings with UI Show/Hide)
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
-local function getParentGui()
+local function getCoreGui()
 	local ok, coreGui = pcall(function()
 		return game:GetService("CoreGui")
 	end)
-	if ok and coreGui then
+	return ok and coreGui or nil
+end
+
+local function getParentGui()
+	local coreGui = getCoreGui()
+	if coreGui then
 		local test = Instance.new("Frame")
 		test.Name = "_Test"
 		local parented = pcall(function()
@@ -56,7 +61,7 @@ menuStroke.Parent = menuBtn
 -- Main Hub Panel
 local panel = Instance.new("Frame")
 panel.Name = "HubPanel"
-panel.Size = UDim2.new(0, 310, 0, 290)
+panel.Size = UDim2.new(0, 310, 0, 340)
 panel.Position = UDim2.new(0.04, 0, 0.32, 0)
 panel.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
 panel.Visible = false
@@ -125,10 +130,70 @@ local scripts = {
 		Label = "Speed Glitch",
 		Url = "https://raw.githubusercontent.com/0BV10USLYXRUBY/Speed-glitchh/refs/heads/main/Speed",
 	},
+	{
+		Label = "Old Animations",
+		Url = "https://scriptblox.com/raw/Universal-Script-Old-Animations-223467",
+	},
+	{
+		Label = "Grav / Speed Coil",
+		Url = "https://raw.githubusercontent.com/0BV10USLYXRUBY/Grav-Coil-Speed-Coil/refs/heads/main/Shahed",
+	},
 }
 
--- Tracks whether each script has already been executed in this session
-local executedOnce = {}
+local function getGuiRoots()
+	local roots = { LocalPlayer:FindFirstChild("PlayerGui") }
+	local coreGui = getCoreGui()
+	if coreGui then
+		table.insert(roots, coreGui)
+	end
+	local okHui, hui = pcall(function()
+		return gethui and gethui()
+	end)
+	if okHui and hui then
+		table.insert(roots, hui)
+	end
+	return roots
+end
+
+local function snapshotGuis()
+	local seen = {}
+	for _, root in ipairs(getGuiRoots()) do
+		if root then
+			for _, child in ipairs(root:GetChildren()) do
+				if child:IsA("ScreenGui") and child ~= screenGui then
+					seen[child] = true
+				end
+			end
+		end
+	end
+	return seen
+end
+
+local function collectNewGuis(before)
+	local owned = {}
+	for _, root in ipairs(getGuiRoots()) do
+		if root then
+			for _, child in ipairs(root:GetChildren()) do
+				if child:IsA("ScreenGui") and child ~= screenGui and not before[child] then
+					table.insert(owned, child)
+				end
+			end
+		end
+	end
+	return owned
+end
+
+local ownedGuis = {}
+
+local function setOwnedGuisVisible(index, visible)
+	local list = ownedGuis[index]
+	if not list then return end
+	for _, gui in ipairs(list) do
+		if gui and gui.Parent then
+			gui.Enabled = visible
+		end
+	end
+end
 
 for i, item in ipairs(scripts) do
 	local row = Instance.new("Frame")
@@ -174,20 +239,27 @@ for i, item in ipairs(scripts) do
 			toggle.Text = "ON ✅"
 			toggle.BackgroundColor3 = Color3.fromRGB(28, 110, 58)
 
-			if not executedOnce[i] then
-				executedOnce[i] = true
+			if not ownedGuis[i] then
 				task.spawn(function()
+					local before = snapshotGuis()
 					local ok, err = pcall(function()
 						loadstring(game:HttpGet(item.Url))()
 					end)
 					if not ok then
 						warn("[Hub] Failed to load " .. item.Label .. ": " .. tostring(err))
+						return
 					end
+					task.wait(0.35)
+					ownedGuis[i] = collectNewGuis(before)
+					setOwnedGuisVisible(i, true)
 				end)
+			else
+				setOwnedGuisVisible(i, true)
 			end
 		else
 			toggle.Text = "OFF ❌"
 			toggle.BackgroundColor3 = Color3.fromRGB(95, 28, 36)
+			setOwnedGuisVisible(i, false)
 		end
 	end)
 end
